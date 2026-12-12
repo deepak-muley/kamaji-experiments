@@ -27,7 +27,16 @@ Primary docs first. Talks and adopter posts after that. Versions and limits in t
 
 ## NKP
 
-Portal pages used for [NKP](nkp.md). They sit behind a Nutanix login.
+Pages used for [NKP](nkp.md).
+
+Public pages for Path B (CAPX workers, Kamaji control plane). The cluster-type list is on the portal.
+
+- [Kamaji and Nutanix](https://github.com/clastix/cluster-api-control-plane-provider-kamaji/blob/master/docs/providers-nutanix.md) — `NutanixCluster`, `KamajiControlPlane`, worker machines, endpoint, CCM `nodeSelector`
+- [CAPX getting started](https://opendocs.nutanix.com/capx/latest/getting_started/) — public CAPX install. `clusterctl init -i nutanix`. This flow still creates control-plane machines.
+- [cluster-api-provider-nutanix](https://github.com/nutanix-cloud-native/cluster-api-provider-nutanix)
+- [clusterctl init](https://cluster-api.sigs.k8s.io/reference/clusterctl/commands/init) — `--control-plane` skips the automatic kubeadm control-plane provider
+
+Portal pages. They sit behind a Nutanix login.
 
 - [Cluster types, NKP 2.19](https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Kubernetes-Platform-v2_19:top-nkp-cluster-types-c.html)
 - [Concepts, NKP 2.18](https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Kubernetes-Platform-v2_18:top-nkp-concepts-terms-c.html) — Konvoy, Kommander, Image Builder, CNI per provider

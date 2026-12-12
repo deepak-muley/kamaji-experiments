@@ -24,6 +24,21 @@ flowchart TB
 
 The Kind lab stops at the Service. `kubectl get nodes` on the tenant is empty on purpose. A second tenant is a second API. `./scripts/test-isolation.sh` checks that.
 
+## One hundred Kamaji clusters
+
+One hundred tenants are one hundred APIs. The management cluster hosts every control plane. It does not host the workload pods. Each tenant's workers join only that API. etcd is one shared DataStore until you add more. [Architecture](architecture.md) is the layout. [Scale](scalability.md) is why one etcd can hold the published run of 100, and when you stop sharing it.
+
+```mermaid
+flowchart TB
+  subgraph mgmt ["One management cluster"]
+    apis["API pods 001 … 100<br/>separate clusters"]
+    etcd["Shared etcd<br/>or a pool, or one store per tenant"]
+    apis --> etcd
+  end
+  w["Worker machines 001 … 100<br/>one tenant each"]
+  apis --> w
+```
+
 ## Who owns which piece
 
 ```mermaid
@@ -82,11 +97,11 @@ flowchart TD
 | You want | Page |
 |---|---|
 | What the scripts install, and Mac networking | [Kind lab](kind-lab.md) |
-| Pods, DataStores, Konnectivity, certificates | [Architecture](architecture.md) |
+| 100 separate APIs, shared etcd, Konnectivity, certificates | [Architecture](architecture.md) |
 | Capsule, vCluster, Gardener, hyperscalers | [When to use it](when-to-use.md) |
 | `clusterctl` and infrastructure providers | [Cluster API](capi.md) |
-| Konvoy, Kommander, and where Kamaji fits | [NKP](nkp.md) |
+| Konvoy, Kommander, 100 managed clusters, where Kamaji fits | [NKP](nkp.md) |
 | Upgrades, backup, GitOps, release channels | [Operations](operations.md) |
 | How a Kubernetes-as-a-service is shaped | [Managed Kubernetes](managed-kubernetes.md) |
-| The 100-control-plane benchmark | [Scale](scalability.md) |
+| Shared etcd, the 100-control-plane benchmark, splitting datastores | [Scale](scalability.md) |
 | Source links | [References](references.md) |

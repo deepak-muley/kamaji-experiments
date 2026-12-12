@@ -59,13 +59,13 @@ Start with the pictures if the rest is more than you want in one sitting.
 |---|---|
 | [At a glance](docs/map.md) | Diagrams for the whole guide |
 | [Cluster API](docs/capi.md) | Kamaji as the control plane, infrastructure providers for workers |
-| [NKP](docs/nkp.md) | Nutanix Kubernetes Platform next to Kamaji |
+| [NKP](docs/nkp.md) | Nutanix Kubernetes Platform next to Kamaji, including 100 managed clusters |
 | [When to use it](docs/when-to-use.md) | Kamaji, Capsule, vCluster, Cluster API, hyperscalers |
-| [Architecture](docs/architecture.md) | Control planes as pods, datastores, Konnectivity, the full CRD list |
+| [Architecture](docs/architecture.md) | 100 separate clusters on one management cluster, shared etcd, the full CRD list |
 | [Kind lab](docs/kind-lab.md) | What the scripts install, macOS networking, troubleshooting |
 | [Operations](docs/operations.md) | Upgrades, certificates, backup, GitOps, release channels |
 | [Managed Kubernetes](docs/managed-kubernetes.md) | How a Kubernetes-as-a-service is shaped, and who runs it |
-| [Scale](docs/scalability.md) | The published 100-control-plane benchmark and what adopters say |
+| [Scale](docs/scalability.md) | One shared etcd for 100 control planes, and how you split it |
 | [References](docs/references.md) | Docs, talks, posts |
 
 Versions pinned by the scripts match the [Kind guide](https://kamaji.clastix.io/getting-started/kamaji-kind/) as checked for this repo: cert-manager `v1.18.3`, MetalLB `v0.15.3`, Kamaji chart `0.0.0+latest`. The tenant manifest tracks the upstream sample (`v1.36.3`) with **1 replica** instead of 2, so a single Kind node can schedule it. Override with `KUBERNETES_VERSION` and `TCP_REPLICAS`.

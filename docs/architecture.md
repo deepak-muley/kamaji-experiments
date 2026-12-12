@@ -20,6 +20,38 @@ flowchart LR
 
 The management cluster can be Kind (this repo), EKS, or an on-prem cluster. The tenant workers are not scheduled onto it. In the Kind lab there are no workers, so the API comes up with an empty node list.
 
+## One hundred separate clusters
+
+One hundred tenants are one hundred clusters. Each one has its own API server, its own Kubernetes version, and cluster-admin on that API only. Tenant 7 cannot list tenant 8's namespaces. `./scripts/test-isolation.sh` checks the two-tenant case of that.
+
+The management cluster is the only cluster they share, and they share it as a place to run pods. All one hundred control planes are Deployments on that cluster. The worker machines are not. Each tenant's machines join only that tenant's API. A node in tenant 7 is not a node in tenant 8, and it is not a node of the management cluster. Carving tenants out of one shared worker pool is the virtual-cluster shape. [When to use it](when-to-use.md) names that vCluster.
+
+```mermaid
+flowchart TB
+  subgraph mgmt ["One management cluster"]
+    k["Kamaji"]
+    t1["API 001"]
+    t2["API 002"]
+    tmid["APIs 003 … 099"]
+    t100["API 100"]
+    ds["DataStore<br/>one shared etcd, by default"]
+    k --> t1
+    k --> t2
+    k --> tmid
+    k --> t100
+    t1 --> ds
+    t2 --> ds
+    tmid --> ds
+    t100 --> ds
+  end
+  w1["Workers 001"]
+  w100["Workers 100"]
+  t1 --> w1
+  t100 --> w100
+```
+
+etcd in that drawing is one cluster. Every tenant's objects live in it, under that tenant's prefix, with that tenant's client certificate. How that holds 100, and when you stop sharing it, is [Scale](scalability.md). The datastore section below is the mechanism.
+
 ## Custom resources
 
 The Kamaji chart installs three CRDs, all `kamaji.clastix.io/v1alpha1`. `./scripts/up.sh` installs that chart. `./scripts/status.sh` prints every CRD whose group is `kamaji.clastix.io`.
@@ -60,11 +92,19 @@ The API is a Service. `LoadBalancer` is the default (MetalLB supplies the addres
 
 The chart installs `kamaji-etcd`: a 3-member etcd StatefulSet in `kamaji-system`, registered as a `DataStore` named `default`. Tenants that omit `spec.dataStore` use that default. Keys for each tenant are isolated by prefix and by certificates. etcd 3.4+ namespaces are the mechanism; think of them as a schema, enforced with client certs.
 
+That default is a shared etcd. One hundred control planes do not mean one hundred etcd clusters. The [datastore page](https://kamaji.clastix.io/concepts/datastore/) says the control plane is decoupled from the store: many tenants on one datastore, or a datastore per tenant when you want that.
+
+On a shared etcd, compaction is etcd's job. Kamaji runs those API servers with `--etcd-compaction-interval=0`. Since Kubernetes v1.34 the API server serves paginated lists from its cache and only learns about compaction when it compacts etcd itself, so leaving the interval at zero keeps continue tokens from expiring. etcd's own `--auto-compaction-retention` can stay on.
+
+`spec.exclusive: true` on an etcd `DataStore` pins it to one TenantControlPlane. Kamaji then gives that tenant's etcd user the `root` role and stops forcing the compaction interval off, so the API server compacts on the usual five-minute timer unless you set `--etcd-compaction-interval`. A second tenant pointed at that DataStore does not reconcile. `exclusive` is immutable. Moving a tenant onto an exclusive store is a live migration.
+
+A pool is several DataStores you assign by hand. The datastore page describes a scheduler that would place a new tenant on a pool member. That scheduler is roadmap, not something you can turn on.
+
 Other drivers:
 
 | Driver | Notes |
 |---|---|
-| etcd | Default. One shared cluster, or a pool of DataStores |
+| etcd | Default. One shared cluster, a pool of DataStores, or `exclusive: true` for a single tenant |
 | MySQL, PostgreSQL | Through [kine](https://github.com/k3s-io/kine). Shared database, or one database per control plane |
 | NATS | Experimental. Exactly one TenantControlPlane per datastore. A second tenant pointed at it will not reconcile |
 
