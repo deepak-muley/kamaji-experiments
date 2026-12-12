@@ -14,6 +14,9 @@ Primary docs first. Talks and adopter posts after that. Versions and limits in t
 - [Alternative datastores](https://kamaji.clastix.io/guides/alternative-datastore/)
 - [Cluster API](https://kamaji.clastix.io/cluster-api/)
 - [KamajiControlPlane provider](https://kamaji.clastix.io/cluster-api/control-plane-provider/)
+- [Infrastructure providers on the docs site](https://kamaji.clastix.io/cluster-api/other-providers/)
+- [cluster-api-control-plane-provider-kamaji](https://github.com/clastix/cluster-api-control-plane-provider-kamaji) — version pins and per-provider notes, including [Nutanix](https://github.com/clastix/cluster-api-control-plane-provider-kamaji/blob/master/docs/providers-nutanix.md)
+- [Provider v0.20.0](https://github.com/clastix/cluster-api-control-plane-provider-kamaji/releases/tag/v0.20.0) — CAPI v1beta2 contract, `KamajiControlPlane` `v1alpha2`
 - [Benchmark](https://kamaji.clastix.io/reference/benchmark/)
 - [API reference](https://kamaji.clastix.io/reference/api/)
 - [GitHub](https://github.com/clastix/kamaji)
@@ -21,6 +24,15 @@ Primary docs first. Talks and adopter posts after that. Versions and limits in t
 - [Sample TenantControlPlane](https://github.com/clastix/kamaji/blob/master/config/samples/kamaji_v1alpha1_tenantcontrolplane.yaml)
 - [FAQ](https://clastix.io/faq/kamaji/) — release channels, telemetry, adopters, scale wording
 - [yaki](https://github.com/clastix/yaki) — a small node joiner for standalone Kamaji
+
+## NKP
+
+Portal pages used for [NKP](nkp.md). They sit behind a Nutanix login.
+
+- [Cluster types, NKP 2.19](https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Kubernetes-Platform-v2_19:top-nkp-cluster-types-c.html)
+- [Concepts, NKP 2.18](https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Kubernetes-Platform-v2_18:top-nkp-concepts-terms-c.html) — Konvoy, Kommander, Image Builder, CNI per provider
+- [CAPI concepts, NKP 2.19](https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Kubernetes-Platform-v2_19:top-nkp-capi-concepts-c.html)
+- [Infrastructure providers, NKP 2.18](https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Kubernetes-Platform-v2_18:top-infrastructure-providers-c.html)
 
 ## Comparisons and design notes
 

@@ -53,10 +53,15 @@ In this lab the tenant has no workers. `kubectl get nodes` is empty on purpose. 
 
 ## Read next
 
+Start with the pictures if the rest is more than you want in one sitting.
+
 | Doc | Contents |
 |---|---|
+| [At a glance](docs/map.md) | Diagrams for the whole guide |
+| [Cluster API](docs/capi.md) | Kamaji as the control plane, infrastructure providers for workers |
+| [NKP](docs/nkp.md) | Nutanix Kubernetes Platform next to Kamaji |
 | [When to use it](docs/when-to-use.md) | Kamaji, Capsule, vCluster, Cluster API, hyperscalers |
-| [Architecture](docs/architecture.md) | Control planes as pods, datastores, Konnectivity, CRDs |
+| [Architecture](docs/architecture.md) | Control planes as pods, datastores, Konnectivity, the full CRD list |
 | [Kind lab](docs/kind-lab.md) | What the scripts install, macOS networking, troubleshooting |
 | [Operations](docs/operations.md) | Upgrades, certificates, backup, GitOps, release channels |
 | [Managed Kubernetes](docs/managed-kubernetes.md) | How a Kubernetes-as-a-service is shaped, and who runs it |

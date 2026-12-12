@@ -22,11 +22,22 @@ The management cluster can be Kind (this repo), EKS, or an on-prem cluster. The 
 
 ## Custom resources
 
-| Resource | Scope | Role |
-|---|---|---|
-| `TenantControlPlane` (`tcp`) | Namespace | One tenant control plane: version, replicas, Service type, addons, datastore |
-| `DataStore` | Cluster | Where tenant state is stored, and which tenants use it |
-| `KamajiControlPlane` | Namespace | The same control plane, as a Cluster API control-plane object |
+The Kamaji chart installs three CRDs, all `kamaji.clastix.io/v1alpha1`. `./scripts/up.sh` installs that chart. `./scripts/status.sh` prints every CRD whose group is `kamaji.clastix.io`.
+
+| Kind | CRD | Scope | Role |
+|---|---|---|---|
+| `TenantControlPlane` (`tcp`) | `tenantcontrolplanes.kamaji.clastix.io` | Namespace | One tenant control plane: version, replicas, Service type, addons, datastore |
+| `DataStore` | `datastores.kamaji.clastix.io` | Cluster | Where tenant state is stored, and which tenants use it |
+| `KubeconfigGenerator` (`kc`) | `kubeconfiggenerators.kamaji.clastix.io` | Cluster | Extra kubeconfigs for selected tenants. The client name and groups are a fixed string, or a field copied off the TenantControlPlane |
+
+The Cluster API control-plane provider is a second install. The Kind scripts install the Kamaji chart only. The provider adds two namespaced CRDs in `controlplane.cluster.x-k8s.io`. Current provider releases serve `v1alpha2` (since provider v0.20.0, June 2026). The example further down follows the published Cluster API guide, which still shows `v1alpha1`.
+
+| Kind | CRD | Scope | Role |
+|---|---|---|---|
+| `KamajiControlPlane` (`ktcp`) | `kamajicontrolplanes.controlplane.cluster.x-k8s.io` | Namespace | The same control plane, as a Cluster API control-plane object |
+| `KamajiControlPlaneTemplate` (`ktcpt`) | `kamajicontrolplanetemplates.controlplane.cluster.x-k8s.io` | Namespace | A template Cluster API uses to stamp `KamajiControlPlane` objects |
+
+Field-level reference: [API reference](https://kamaji.clastix.io/reference/api/).
 
 The admin kubeconfig for a tenant is a Secret named in `.status.kubeconfig.admin.secretName` (the `KUBECONFIG` column of `kubectl get tcp`). This repo reads `admin.conf` out of that Secret.
 
@@ -71,27 +82,12 @@ Leave it on unless the workers and the API share a network where direct dialing 
 
 ## Cluster API
 
-Two supported layouts, from the [Cluster API page](https://kamaji.clastix.io/cluster-api/):
+Two layouts, from the [Cluster API page](https://kamaji.clastix.io/cluster-api/):
 
 1. **Standalone.** This lab. Join workers later with kubeadm or any script. [yaki](https://github.com/clastix/yaki) is one joiner.
-2. **Control-plane provider.** A `KamajiControlPlane` plus an infrastructure provider creates the machines. Documented provider work includes vSphere, Proxmox, OpenStack, AWS, Azure, Equinix, Hetzner, KubeVirt, Metal3, metal-stack, Nutanix, OUTSCALE, Tinkerbell, and IONOS.
+2. **Control-plane provider.** A `KamajiControlPlane` plus an infrastructure provider. The machines are workers. There is no control-plane VM.
 
-```yaml
-kind: KamajiControlPlane
-apiVersion: controlplane.cluster.x-k8s.io/v1alpha1
-metadata:
-  name: tenant-a
-spec:
-  dataStoreName: default
-  version: v1.33.0
-  replicas: 2
-  network:
-    serviceType: LoadBalancer
-  addons:
-    coreDNS: {}
-    kubeProxy: {}
-    konnectivity: {}
-```
+The install, the object shape, and the provider list are in [Cluster API](capi.md). NKP uses Cluster API too, with kubeadm control planes rather than Kamaji. That split is in [NKP](nkp.md). The picture of both is in [At a glance](map.md).
 
 The management cluster and the worker machines do not have to be on the same cloud.
 
