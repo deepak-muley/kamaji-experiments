@@ -1,0 +1,40 @@
+# Lab TenantControlPlane applied by scripts/tenant-create.sh.
+# Defaults match the upstream sample shape:
+# https://github.com/clastix/kamaji/blob/master/config/samples/kamaji_v1alpha1_tenantcontrolplane.yaml
+# Replicas default to 1 so a laptop-sized Kind node can schedule the control plane.
+# Override at apply time with TCP_REPLICAS and KUBERNETES_VERSION.
+apiVersion: kamaji.clastix.io/v1alpha1
+kind: TenantControlPlane
+metadata:
+  name: demo
+  namespace: tenants
+  labels:
+    tenant.clastix.io: demo
+spec:
+  controlPlane:
+    deployment:
+      replicas: 1
+    service:
+      serviceType: LoadBalancer
+  kubernetes:
+    version: "v1.36.3"
+    kubelet:
+      configurationJSONPatches:
+        - op: add
+          path: /featureGates
+          value:
+            KubeletCrashLoopBackOffMax: false
+            KubeletEnsureSecretPulledImages: false
+        - op: add
+          path: /cgroupDriver
+          value: systemd
+  networkProfile:
+    port: 6443
+  addons:
+    coreDNS: {}
+    kubeProxy: {}
+    konnectivity:
+      server:
+        port: 8132
+      agent:
+        mode: DaemonSet
